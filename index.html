@@ -1,0 +1,235 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Frente de Acero</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=IBM+Plex+Mono:wght@500;700&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<style>
+/* Diseño: mesa de operaciones del estado mayor — mapa a la izquierda,
+   carpeta de órdenes a la derecha. Un solo look oscuro, a propósito. */
+:root {
+  --bg: #1b1e16;
+  --panel: #252a1e;
+  --panel-2: #2e3426;
+  --line: #3d4433;
+  --fg: #e8e3d0;
+  --muted: #a8a38e;
+  --accent: #d9a441;
+  --aliado: #5b97da;
+  --enemigo: #d9605a;
+  --bien: #7bd389;
+  --f-display: "Black Ops One", "Stencil", Impact, sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 15px/1.5 var(--f-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 32px;
+}
+h1, h2, h3 { font-family: var(--f-display); font-weight: 400; letter-spacing: .04em; text-wrap: balance; margin: 0; }
+button {
+  font: 600 14px var(--f-body); color: var(--fg); background: var(--panel-2);
+  border: 1px solid var(--line); border-radius: 4px; padding: 9px 14px; cursor: pointer;
+}
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button:disabled { opacity: .45; cursor: default; }
+button.primario { background: var(--accent); color: #1b1e16; border-color: var(--accent); font-family: var(--f-display); font-weight: 400; letter-spacing: .06em; font-size: 17px; padding: 11px 22px; }
+.nota { color: var(--muted); font-size: 13px; margin: 4px 0 0; }
+.chip { display: inline-block; font: 700 11px var(--f-mono); text-transform: uppercase; letter-spacing: .08em; padding: 3px 8px; border: 1px solid var(--line); border-radius: 3px; color: var(--muted); }
+.chip.elite { color: var(--accent); border-color: var(--accent); }
+.chip.jefe { color: #1b1e16; background: var(--accent); border-color: var(--accent); }
+
+header.barra { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; padding-block: 18px 14px; border-bottom: 1px solid var(--line); margin-bottom: 18px; }
+header.barra h1 { font-size: 30px; color: var(--accent); }
+header.barra p { margin: 0; color: var(--muted); font-size: 13px; }
+.envoltura { max-width: 1120px; margin: 0 auto; }
+
+/* Campaña */
+.campania { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 20px; }
+.tarjeta { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 18px; min-width: 0; }
+.selector { display: flex; align-items: center; gap: 12px; }
+.selector .num { font: 400 54px/1 var(--f-display); color: var(--fg); min-width: 2.2ch; text-align: center; font-variant-numeric: tabular-nums; }
+.selector .rotulo { font: 700 11px var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 12px 0; }
+#previa { width: 100%; max-width: 100%; aspect-ratio: 12 / 9; border: 1px solid var(--line); border-radius: 3px; display: block; }
+.terreno-lista { font: 500 12px var(--f-mono); color: var(--muted); margin-top: 8px; }
+.acciones { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; align-items: center; }
+.cab-ejercito { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 10px; }
+.cupos { font: 700 13px var(--f-mono); color: var(--accent); }
+.cupos.exceso { color: var(--enemigo); }
+#c-ejercito { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.tropa { background: var(--panel-2); border: 1px solid var(--line); border-radius: 4px; padding: 10px 12px; }
+.tropa.bloqueada { opacity: .5; }
+.tropa-cab { display: flex; align-items: center; gap: 10px; }
+.sigla { font: 700 12px var(--f-mono); background: var(--aliado); color: #fff; border-radius: 50%; width: 38px; height: 38px; display: grid; place-items: center; flex: none; }
+.tropa.bloqueada .sigla { background: var(--line); }
+.tropa-nombre { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.tropa-nombre span { font: 500 12px var(--f-mono); color: var(--muted); }
+.contador { display: flex; align-items: center; gap: 6px; }
+.contador output { font: 700 16px var(--f-mono); min-width: 2ch; text-align: center; font-variant-numeric: tabular-nums; }
+button.mini { padding: 4px 10px; font-size: 16px; line-height: 1; }
+.progreso-xp { height: 5px; background: var(--bg); border-radius: 3px; margin-top: 8px; overflow: hidden; }
+.progreso-xp i { display: block; height: 100%; background: var(--accent); }
+.confirmar { margin-top: 12px; padding: 12px; border: 1px solid var(--enemigo); border-radius: 4px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+/* Batalla */
+.batalla { display: grid; grid-template-columns: minmax(0, 672px) minmax(0, 1fr); gap: 18px; align-items: start; }
+.estado { display: flex; gap: 8px 14px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; font: 500 13px var(--f-mono); color: var(--muted); }
+.estado strong { color: var(--fg); font-family: var(--f-display); font-weight: 400; font-size: 20px; letter-spacing: .04em; }
+#b-fase { color: var(--accent); }
+.marco { border: 2px solid #4a5139; border-radius: 4px; background: #0f110c; line-height: 0; }
+#mapa { width: 100%; max-width: 100%; aspect-ratio: 12 / 9; display: block; touch-action: manipulation; cursor: pointer; }
+.objetivo { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+.controles { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.lateral { display: grid; gap: 12px; min-width: 0; }
+.ficha-tit { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.ficha-tit span { font: 500 12px var(--f-mono); color: var(--muted); }
+.ficha.aliada strong { color: var(--aliado); }
+.ficha.enemiga strong { color: var(--enemigo); }
+.stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 8px 0 0; }
+.stats div { background: var(--bg); border-radius: 3px; padding: 4px 6px; }
+.stats dt { font: 700 10px var(--f-mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.stats dd { margin: 0; font: 700 14px var(--f-mono); font-variant-numeric: tabular-nums; }
+.terreno-info { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.pronostico { background: #3a2a1e; border: 1px solid var(--enemigo); border-radius: 4px; padding: 8px 10px; font: 500 13px var(--f-mono); margin-bottom: 10px; }
+.pronostico strong { color: var(--accent); margin-right: 6px; }
+#log { list-style: none; margin: 0; padding: 0; max-height: 220px; overflow-y: auto; font: 500 12px/1.6 var(--f-mono); color: var(--muted); }
+#log li:first-child { color: var(--fg); }
+.leyenda { font: 500 12px/1.7 var(--f-mono); color: var(--muted); margin: 0; padding-left: 18px; }
+
+/* Resultado */
+.resultado { max-width: 620px; margin: 0 auto; }
+#r-titulo { font-size: 56px; }
+#r-titulo.gano { color: var(--bien); }
+#r-titulo.perdio { color: var(--enemigo); }
+#r-xp { list-style: none; padding: 0; margin: 14px 0; display: grid; gap: 6px; }
+#r-xp li { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; background: var(--panel-2); padding: 8px 12px; border-radius: 4px; font: 500 13px var(--f-mono); }
+#r-xp b { color: var(--accent); }
+.opciones { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+button.opcion { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; }
+button.opcion span { font: 500 12px var(--f-mono); color: var(--muted); }
+
+@media (max-width: 860px) {
+  .campania, .batalla { grid-template-columns: minmax(0, 1fr); }
+  .stats { grid-template-columns: repeat(3, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+
+<div class="envoltura">
+  <header class="barra">
+    <h1>Frente de Acero</h1>
+    <p>Estrategia por turnos · 1914–1945 · tus tropas mejoran con el uso</p>
+  </header>
+
+  <!-- ================= CAMPAÑA ================= -->
+  <section id="pantalla-campania" class="pantalla">
+    <div class="campania">
+      <div class="tarjeta">
+        <div class="selector">
+          <button type="button" id="c-prev" aria-label="Nivel anterior">◀</button>
+          <div>
+            <div class="rotulo">Nivel</div>
+            <div class="num" id="c-nivel">1</div>
+          </div>
+          <button type="button" id="c-next" aria-label="Nivel siguiente">▶</button>
+        </div>
+        <div class="meta">
+          <span class="chip" id="c-tipo">Nivel normal</span>
+          <span class="chip" id="c-era">Gran Guerra</span>
+        </div>
+        <canvas id="previa" aria-label="Vista previa del mapa"></canvas>
+        <div class="terreno-lista" id="c-terreno"></div>
+        <p class="nota" id="c-desc"></p>
+        <div class="acciones">
+          <button type="button" class="primario" id="btn-batalla">¡Al frente!</button>
+          <span class="nota" id="c-max"></span>
+        </div>
+        <p class="nota">Cada 5 niveles hay una batalla élite; cada 10, un jefe. Podés volver a jugar niveles anteriores para entrenar.</p>
+        <div class="acciones"><button type="button" id="btn-reiniciar">Borrar progreso</button></div>
+        <div class="confirmar" id="confirmar" hidden>
+          <span>¿Borrar toda la campaña y la doctrina?</span>
+          <button type="button" id="btn-si">Sí, borrar</button>
+          <button type="button" id="btn-no">Cancelar</button>
+        </div>
+      </div>
+
+      <div class="tarjeta">
+        <div class="cab-ejercito">
+          <h2>Tu ejército</h2>
+          <span class="cupos" id="c-cupos">0/4 cupos</span>
+        </div>
+        <p class="nota">La barra es la doctrina de cada tropa: sube cuanto más la usás en combate. Mirá el terreno del mapa antes de elegir.</p>
+        <ul id="c-ejercito"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BATALLA ================= -->
+  <section id="pantalla-batalla" class="pantalla" hidden>
+    <div class="batalla">
+      <div>
+        <div class="estado">
+          <strong id="b-nivel">Nivel 1</strong>
+          <span class="chip" id="b-tipo"></span>
+          <span id="b-turno"></span>
+          <span id="b-fase"></span>
+        </div>
+        <div class="marco"><canvas id="mapa"></canvas></div>
+        <p class="objetivo" id="b-objetivo"></p>
+        <div class="controles">
+          <button type="button" id="btn-deshacer">Deshacer movimiento</button>
+          <button type="button" id="btn-esperar">Esperar</button>
+          <button type="button" class="primario" id="btn-fin">Fin de turno</button>
+          <button type="button" id="btn-retirada">Retirada</button>
+        </div>
+      </div>
+      <div class="lateral">
+        <div class="tarjeta" id="info"></div>
+        <div class="tarjeta">
+          <h3>Parte de guerra</h3>
+          <p class="nota" id="b-fuerzas"></p>
+          <ul id="log"></ul>
+        </div>
+        <div class="tarjeta">
+          <h3>Cómo se juega</h3>
+          <ul class="leyenda">
+            <li>Tocá una unidad azul: celeste = movimiento, rojo = ataque.</li>
+            <li>Cada unidad mueve y después ataca una vez por turno.</li>
+            <li>La infantería conquista ciudades al pisarlas.</li>
+            <li>Atacar de cerca provoca contraataque; artillería y morteros no lo reciben.</li>
+            <li>★N arriba a la izquierda = nivel de doctrina.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= RESULTADO ================= -->
+  <section id="pantalla-resultado" class="pantalla resultado" hidden>
+    <div class="tarjeta">
+      <h2 id="r-titulo">Victoria</h2>
+      <p id="r-motivo"></p>
+      <h3>Experiencia de combate</h3>
+      <ul id="r-xp"></ul>
+      <p class="nota" id="r-nota"></p>
+      <div id="r-ent-bloque">
+        <h3>Entrenamiento</h3>
+        <p class="nota" id="r-ent-txt"></p>
+        <div class="opciones" id="r-entrenamiento"></div>
+      </div>
+      <div class="acciones"><button type="button" class="primario" id="r-continuar">Continuar</button></div>
+    </div>
+  </section>
+</div>
+
+<script src="js/datos.js"></script>
+<script src="js/juego.js"></script>
