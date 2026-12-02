@@ -10,8 +10,16 @@ tu artillería sube de nivel. Después de cada victoria podés además mandar un
 
 ## Cómo jugar
 
-Abrí `index.html` en el navegador (doble clic). No hace falta instalar nada.
+Abrí `index.html` en el navegador (doble clic). No hace falta instalar nada ni tener internet.
 El progreso se guarda solo en el navegador.
+
+El campo de batalla es un **tablero 3D de maquetas**: soldados, tanques, aviones, barcos,
+bosques, colinas, montañas, trincheras con alambre de púas, barro, ciudades y mar.
+- **Girar tablero** rota la vista 90°; **Vista cenital** la pone desde arriba.
+- Rueda del mouse o botones **+ / −** para el zoom; arrastrá para recorrer el mapa.
+- Animaciones suaves: las tropas caminan casilla por casilla, los tanques giran, los aviones
+  planean, los árboles y las banderas se mueven, el mar ondula. Al atacar hay fogonazo,
+  trazadoras u obuses en arco, explosión y el número de daño.
 
 1. **Campaña**: elegí el nivel, mirá el mapa y armá tu ejército con los cupos disponibles.
 2. **Batalla**: tocá una unidad azul. Las casillas celestes muestran a dónde puede ir y los
@@ -74,6 +82,11 @@ Casi todo lo jugable está en **`js/datos.js`**, con comentarios:
 - `JEFES`: los jefes y su escolta.
 
 `js/juego.js` tiene el motor: mapas, movimiento, combate, IA enemiga e interfaz.
+
+`js/vista3d.js` dibuja el tablero en 3D con Three.js (`js/vendor/three.min.js`). Cada tropa se
+arma con piezas simples en la función `modelo()`, y cada terreno se decora en `decorar()`:
+ahí se cambian formas, colores y tamaños. Si Three.js no carga, el juego vuelve solo a la
+vista 2D.
 
 ### Fórmula de daño
 ```

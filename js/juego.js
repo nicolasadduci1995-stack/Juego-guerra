@@ -210,7 +210,7 @@ function iniciarBatalla() {
   B = {
     info, mapa: generarMapa(info), unidades: [], turno: 1, fase: 'jugador',
     sel: null, estado: 'libre', previo: null, xp: {}, bajas: { j: 0, e: 0 },
-    textos: [], terminado: false, hover: null, log: [],
+    textos: [], eventos: [], terminado: false, hover: null, log: [],
   };
   // Ejército del jugador
   const cupos = CONFIG.espacios(P.nivel);
@@ -235,7 +235,7 @@ function iniciarBatalla() {
 
   registrar(`Turno 1. ${textoObjetivo()}`);
   mostrar('pantalla-batalla');
-  ajustarCanvas();
+  if (Vista3D) Vista3D.construirBatalla(B); else ajustarCanvas();
   actualizarUI();
 }
 
@@ -356,19 +356,54 @@ function aplicarDanio(att, def, d) {
   }
 }
 
+function eventoDisparo(de, a, d, retraso) {
+  B.eventos.push({ de, a, d, retraso, ax: de.x, ay: de.y, bx: a.x, by: a.y, indirecto: !!de.s.indirecto, muere: a.hp <= 0 });
+}
 function atacar(att, def) {
   const d = tirada(danioBase(att, def, att.x, att.y));
   aplicarDanio(att, def, d);
+  eventoDisparo(att, def, d, 0);
   if (att.bando === 'j') P.doctrina[att.tipo].usos++;
   if (def.hp > 0 && puedeContraatacar(def, att, att.x, att.y)) {
-    aplicarDanio(def, att, tirada(danioBase(def, att, def.x, def.y, true)));
+    const c = tirada(danioBase(def, att, def.x, def.y, true));
+    aplicarDanio(def, att, c);
+    eventoDisparo(def, att, c, 450);
   }
   att.atacado = true; att.movido = true;
   B.unidades = B.unidades.filter((u) => u.hp > 0);
   comprobarFin();
 }
 
+// Camino casilla por casilla (para animar el movimiento)
+function rutaHasta(u, tx, ty) {
+  const k = (x, y) => y * W + x;
+  const dist = new Map([[k(u.x, u.y), 0]]), prev = new Map();
+  const cola = [[0, u.x, u.y]];
+  while (cola.length) {
+    cola.sort((a, b) => a[0] - b[0]);
+    const [d, x, y] = cola.shift();
+    if (x === tx && y === ty) break;
+    if (d > dist.get(k(x, y))) continue;
+    for (const [dx, dy] of DIRS) {
+      const nx = x + dx, ny = y + dy;
+      if (!inb(nx, ny)) continue;
+      const c = costo(u, nx, ny);
+      if (c >= 99) continue;
+      const o = unidadEn(nx, ny);
+      if (o && o.bando !== u.bando) continue;
+      const nd = d + c;
+      if (nd < (dist.has(k(nx, ny)) ? dist.get(k(nx, ny)) : Infinity)) { dist.set(k(nx, ny), nd); prev.set(k(nx, ny), k(x, y)); cola.push([nd, nx, ny]); }
+    }
+  }
+  const ruta = [];
+  let cur = k(tx, ty);
+  if (!prev.has(cur)) return [{ x: u.x, y: u.y }, { x: tx, y: ty }];
+  while (cur !== undefined) { ruta.unshift({ x: cur % W, y: Math.floor(cur / W) }); cur = prev.get(cur); }
+  return ruta;
+}
+
 function moverA(u, x, y) {
+  u.ruta = rutaHasta(u, x, y);
   u.x = x; u.y = y; u.movido = true;
   const c = ciudadEn(x, y);
   if (c && u.s.captura && c.dueno !== u.bando) {
@@ -458,12 +493,12 @@ async function accionIA(u) {
   }
   if (mejor.t.x !== u.x || mejor.t.y !== u.y) {
     moverA(u, mejor.t.x, mejor.t.y);
-    await espera(CONFIG.velocidadIA);
+    await espera(CONFIG.velocidadIA + (Vista3D ? (u.ruta.length - 1) * 170 : 0));
     if (B.terminado) return;
   }
   if (mejor.obj && mejor.obj.hp > 0) {
     atacar(u, mejor.obj);
-    await espera(CONFIG.velocidadIA);
+    await espera(CONFIG.velocidadIA + (Vista3D ? (u.s.indirecto ? 900 : 450) : 0));
   }
 }
 
@@ -500,7 +535,7 @@ function terminar(victoria, motivo) {
     P.nivel = Math.min(jugado + 1, P.maxNivel);
   } else P.derrotas++;
   guardar();
-  setTimeout(() => mostrarResultado(victoria, motivo, filas, jugado), 600);
+  setTimeout(() => mostrarResultado(victoria, motivo, filas, jugado), Vista3D ? 1500 : 600);
 }
 
 // ------------------------------------------------------------------
@@ -704,6 +739,7 @@ function redondeado(c, x, y, w, h, r) {
 }
 
 function dibujar() {
+  if (Vista3D) return; // la vista 3D dibuja por su cuenta
   requestAnimationFrame(dibujar);
   if (!B || $('pantalla-batalla').hidden) return;
   const ahora = performance.now();
@@ -970,6 +1006,16 @@ function mostrarResultado(victoria, motivo, filas, jugado) {
 $('r-continuar').addEventListener('click', () => { B = null; mostrar('pantalla-campania'); renderCampania(); });
 
 // ------------------------------------------------------------------
+if (Vista3D) {
+  cv.hidden = true;
+  Vista3D.iniciar($('marco'));
+  $('btn-girar').addEventListener('click', () => Vista3D.girar(1));
+  $('btn-cenital').addEventListener('click', (ev) => { ev.currentTarget.textContent = Vista3D.alternarCenital() ? 'Vista inclinada' : 'Vista cenital'; });
+  $('btn-acercar').addEventListener('click', () => Vista3D.zoom(-1));
+  $('btn-alejar').addEventListener('click', () => Vista3D.zoom(1));
+} else {
+  $('vista-ctrl').hidden = true;
+}
 renderCampania();
 mostrar('pantalla-campania');
 requestAnimationFrame(dibujar);

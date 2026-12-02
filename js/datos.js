@@ -43,7 +43,7 @@ const TERRENOS = {
   bosque:    { nombre: 'Bosque',    color: '#3f5a2c', def: 0.25, costo: { pie: 2, oruga: 3,  aire: 1, mar: 99 },
                bonusAtk: { francotirador: 0.25 },
                desc: 'Cobertura +25 %. Francotiradores +25 % de ataque. Frena a los tanques.' },
-  colina:    { nombre: 'Colina',    color: '#9b8a57', def: 0.2,  costo: { pie: 2, oruga: 2,  aire: 1, mar: 99 },
+  colina:    { nombre: 'Colina',    color: '#8e9154', def: 0.2,  costo: { pie: 2, oruga: 2,  aire: 1, mar: 99 },
                alcanceExtra: ['artilleria', 'francotirador', 'pesados', 'canon'],
                desc: 'Cobertura +20 %. Artillería, morteros y francotiradores +1 de alcance.' },
   montana:   { nombre: 'Montaña',   color: '#6f6a60', def: 0.4,  costo: { pie: 3, oruga: 99, aire: 1, mar: 99 },

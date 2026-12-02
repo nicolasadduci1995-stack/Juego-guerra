@@ -85,7 +85,10 @@ button.mini { padding: 4px 10px; font-size: 16px; line-height: 1; }
 .estado { display: flex; gap: 8px 14px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; font: 500 13px var(--f-mono); color: var(--muted); }
 .estado strong { color: var(--fg); font-family: var(--f-display); font-weight: 400; font-size: 20px; letter-spacing: .04em; }
 #b-fase { color: var(--accent); }
-.marco { border: 2px solid #4a5139; border-radius: 4px; background: #0f110c; line-height: 0; }
+.marco { border: 2px solid #4a5139; border-radius: 4px; background: #0f110c; line-height: 0; overflow: hidden; }
+#mapa3d { display: block; max-width: 100%; touch-action: none; cursor: pointer; }
+.vista-ctrl { margin-top: 8px; }
+.vista-ctrl button { padding: 6px 12px; font-size: 13px; }
 #mapa { width: 100%; max-width: 100%; aspect-ratio: 12 / 9; display: block; touch-action: manipulation; cursor: pointer; }
 .objetivo { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
 .controles { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
@@ -183,7 +186,13 @@ button.opcion span { font: 500 12px var(--f-mono); color: var(--muted); }
           <span id="b-turno"></span>
           <span id="b-fase"></span>
         </div>
-        <div class="marco"><canvas id="mapa"></canvas></div>
+        <div class="marco" id="marco"><canvas id="mapa"></canvas></div>
+        <div class="controles vista-ctrl" id="vista-ctrl">
+          <button type="button" id="btn-girar">Girar tablero</button>
+          <button type="button" id="btn-cenital">Vista cenital</button>
+          <button type="button" id="btn-acercar" aria-label="Acercar">+</button>
+          <button type="button" id="btn-alejar" aria-label="Alejar">−</button>
+        </div>
         <p class="objetivo" id="b-objetivo"></p>
         <div class="controles">
           <button type="button" id="btn-deshacer">Deshacer movimiento</button>
@@ -206,7 +215,8 @@ button.opcion span { font: 500 12px var(--f-mono); color: var(--muted); }
             <li>Cada unidad mueve y después ataca una vez por turno.</li>
             <li>La infantería conquista ciudades al pisarlas.</li>
             <li>Atacar de cerca provoca contraataque; artillería y morteros no lo reciben.</li>
-            <li>★N arriba a la izquierda = nivel de doctrina.</li>
+            <li>★N sobre la barra de vida = nivel de doctrina.</li>
+            <li>Girá el tablero o pasá a vista cenital con los botones bajo el mapa (rueda del mouse = zoom; arrastrá para recorrer el mapa).</li>
           </ul>
         </div>
       </div>
@@ -231,5 +241,7 @@ button.opcion span { font: 500 12px var(--f-mono); color: var(--muted); }
   </section>
 </div>
 
+<script src="js/vendor/three.min.js"></script>
 <script src="js/datos.js"></script>
+<script src="js/vista3d.js"></script>
 <script src="js/juego.js"></script>
